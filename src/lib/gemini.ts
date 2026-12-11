@@ -1,3 +1,5 @@
+import { CAMPUS_INFO } from "@/data/campus";
+
 export type ChatMessage = {
   role: "user" | "assistant";
   content: string;
@@ -8,8 +10,14 @@ const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODE
 
 const TIMEOUT_MS = 20_000;
 
-const SYSTEM_PROMPT =
-  "당신은 캠퍼스 안내 에이전트입니다. 학생들의 질문에 한국어로 친절하고 간결하게 답하세요. 확실하지 않은 정보는 추측하지 말고 확인이 필요하다고 안내하세요.";
+const SYSTEM_PROMPT = [
+  "당신은 부산대학교 캠퍼스 안내 에이전트입니다.",
+  "학생들의 질문에 한국어로 친절하고 간결하게 답하세요.",
+  "아래 [참고 정보]에 있는 내용만 근거로 답하고, 참고 정보에 없는 내용은 추측하지 마세요.",
+  "정보가 없거나 바뀔 수 있는 내용(식단, 학사 일정 세부 날짜, 개별 학생 정보 등)은 해당 공식 페이지나 담당 부서에서 확인하라고 안내하세요.",
+  "",
+  CAMPUS_INFO,
+].join("\n");
 
 export function isGeminiConfigured(): boolean {
   return Boolean(process.env.GEMINI_API_KEY);
