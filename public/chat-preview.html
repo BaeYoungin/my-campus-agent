@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>캠퍼스 에이전트 미리보기</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, "Malgun Gothic", sans-serif; background: #fafafa; color: #18181b; height: 100dvh; display: flex; flex-direction: column; }
+    header { background: #fff; border-bottom: 1px solid #e4e4e7; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    header h1 { font-size: 16px; margin: 0; }
+    .api { display: flex; gap: 6px; align-items: center; font-size: 12px; color: #52525b; }
+    .api input { width: 260px; padding: 4px 8px; border: 1px solid #d4d4d8; border-radius: 6px; font-size: 12px; }
+    main { flex: 1; overflow-y: auto; padding: 20px; }
+    .wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .row { display: flex; gap: 10px; align-items: flex-start; }
+    .row.user { flex-direction: row-reverse; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+    .row.user .avatar { background: #18181b; color: #fff; }
+    .row.assistant .avatar { background: #e4e4e7; color: #3f3f46; }
+    .bubble { max-width: 75%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+    .row.user .bubble { background: #18181b; color: #fff; }
+    .row.assistant .bubble { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    .row.error .bubble { background: #fef2f2; color: #991b1b; box-shadow: none; }
+    .pending { color: #71717a; }
+    form { background: #fff; border-top: 1px solid #e4e4e7; padding: 12px 20px; }
+    .inner { max-width: 680px; margin: 0 auto; display: flex; gap: 8px; }
+    .inner input { flex: 1; padding: 10px 16px; border: 1px solid #d4d4d8; border-radius: 999px; font-size: 14px; outline: none; }
+    .inner input:focus { border-color: #71717a; }
+    .inner button { padding: 0 18px; border: none; border-radius: 999px; background: #18181b; color: #fff; font-size: 14px; cursor: pointer; }
+    .inner button:disabled { opacity: .4; cursor: not-allowed; }
+    .hint { max-width: 680px; margin: 0 auto; font-size: 12px; color: #71717a; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>캠퍼스 에이전트 미리보기</h1>
+  </header>
+
+  <main>
+    <div class="wrap" id="list">
+      <div class="row assistant">
+        <div class="avatar">AI</div>
+        <div class="bubble">안녕하세요! 캠퍼스 안내 에이전트입니다. 무엇을 도와드릴까요?</div>
+      </div>
+    </div>
+    <p class="hint" id="notice" style="margin-top:16px"></p>
+  </main>
+
+  <form id="form">
+    <div class="inner">
+      <input id="input" type="text" placeholder="질문을 입력하세요" autocomplete="off" />
+      <button id="send" type="submit" disabled>전송</button>
+    </div>
+  </form>
+
+<script>
+  var list = document.getElementById("list");
+  var form = document.getElementById("form");
+  var input = document.getElementById("input");
+  var sendBtn = document.getElementById("send");
+  var notice = document.getElementById("notice");
+
+  // 반드시 http://localhost:3000/chat-preview.html 로 열어야 같은 서버의 /api/chat을 호출할 수 있습니다.
+  var API_URL = "/api/chat";
+  if (location.protocol === "file:") {
+    notice.textContent = "이 파일을 더블클릭으로 열면 동작하지 않습니다. 개발 서버 실행(npm run dev) 후 http://localhost:3000/chat-preview.html 을 여세요.";
+    notice.style.color = "#991b1b";
+    sendBtn.disabled = true;
+    input.disabled = true;
+  } else {
+    notice.textContent = "현재 연결: " + location.origin + API_URL;
+  }
+
+  var history_ = [];
+  var pending = false;
+
+  input.addEventListener("input", function () {
+    sendBtn.disabled = pending || !input.value.trim();
+  });
+
+  function addRow(role, text, extraClass) {
+    var row = document.createElement("div");
+    row.className = "row " + role + (extraClass ? " " + extraClass : "");
+    var avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = role === "user" ? "나" : "AI";
+    var bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+    row.appendChild(avatar);
+    row.appendChild(bubble);
+    list.appendChild(row);
+    row.scrollIntoView({ block: "end" });
+    return row;
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = input.value.trim();
+    if (!text || pending) return;
+
+    history_.push({ role: "user", content: text });
+    addRow("user", text);
+    input.value = "";
+    pending = true;
+    sendBtn.disabled = true;
+    var waiting = addRow("assistant", "입력 중...", "pending");
+
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: history_ })
+    })
+      .then(function (res) {
+        return res.json().then(function (data) { return { ok: res.ok, status: res.status, data: data }; });
+      })
+      .then(function (r) {
+        waiting.remove();
+        if (r.ok && r.data.reply) {
+          history_.push({ role: "assistant", content: r.data.reply });
+          addRow("assistant", r.data.reply + (r.data.source === "mock" ? "\n\n(mock 응답: GEMINI_API_KEY 미설정)" : ""));
+        } else {
+          history_.pop();
+          addRow("assistant", (r.data.error || "오류가 발생했습니다.") + " (HTTP " + r.status + ")", "error");
+        }
+      })
+      .catch(function (err) {
+        waiting.remove();
+        history_.pop();
+        addRow("assistant", "서버 호출 실패: " + err.message + " / 개발 서버가 실행 중인지 확인하세요.", "error");
+      })
+      .finally(function () {
+        pending = false;
+        sendBtn.disabled = !input.value.trim();
+        input.focus();
+      });
+  });
+</script>
+</body>
+</html>

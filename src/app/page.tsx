@@ -54,13 +54,7 @@ export default function Home() {
   }
 
   return (
-    <div className="flex h-dvh flex-col bg-zinc-50 font-sans dark:bg-black">
-      <header className="border-b border-zinc-200 bg-white px-6 py-4 dark:border-zinc-800 dark:bg-zinc-950">
-        <h1 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
-          캠퍼스 에이전트
-        </h1>
-      </header>
-
+    <div className="flex h-[calc(100dvh-49px)] flex-col bg-zinc-50 font-sans dark:bg-black">
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col overflow-y-auto px-4 py-6">
         <ul className="flex flex-col gap-4">
           {messages.map((m) => (
