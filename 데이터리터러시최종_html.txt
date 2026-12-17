@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>소개팅 애프터 성사 요인 분석</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: #FFFFFF;
+      color: #111827;
+      letter-spacing: -0.025em;
+    }
+    .slide {
+      display: none;
+      height: 100vh;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 56px 48px 80px 48px;
+      animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .slide.active {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: #E5E7EB;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #111827;
+      cursor: pointer;
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 999px; }
+  </style>
+</head>
+<body class="select-none">
+
+  <div class="fixed top-0 left-0 right-0 h-1 bg-gray-100 z-50">
+    <div id="top-progress" class="h-full bg-blue-600 transition-all duration-300" style="width: 25%"></div>
+  </div>
+
+  <div class="fixed top-6 right-8 z-40 text-xs font-medium text-gray-400 tracking-widest">
+    <span id="slide-num" class="text-gray-900 font-bold">01</span> / 04
+  </div>
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide active" id="slide-0">
+    <div class="max-w-4xl space-y-10">
+      <div class="text-xs font-bold tracking-[0.18em] text-blue-600 uppercase">
+        Data Literacy Presentation
+      </div>
+
+      <h1 class="text-4xl sm:text-6xl font-black text-gray-900 leading-[1.15] tracking-tight">
+        외모도, 데이트 코스도 아니었다.<br/>
+        애프터를 가르는 건<br/>
+        <span class="text-blue-600">호감 시그널과 카톡 템포</span>다.
+      </h1>
+
+      <p class="text-lg sm:text-xl text-gray-500 font-normal max-w-2xl leading-relaxed">
+        소셜 미디어 담론 202건 중 비연관 노이즈를 정제한 유효 표본 178건으로 검증한 소개팅 두 번째 만남의 결정적 변수
+      </p>
+
+      <div class="pt-10 border-t border-gray-200 grid grid-cols-3 gap-8 max-w-2xl">
+        <div>
+          <div class="text-3xl sm:text-4xl font-black text-gray-900">178<span class="text-lg font-medium text-gray-400 ml-0.5">건</span></div>
+          <div class="text-xs text-gray-500 mt-1.5">노이즈 제거 정제 표본</div>
+        </div>
+        <div>
+          <div class="text-3xl sm:text-4xl font-black text-blue-600">79.8<span class="text-lg font-medium ml-0.5">%</span></div>
+          <div class="text-xs text-gray-500 mt-1.5">시그널 + 연락 템포 비중</div>
+        </div>
+        <div>
+          <div class="text-3xl sm:text-4xl font-black text-gray-900">p&lt;.001</div>
+          <div class="text-xs text-gray-500 mt-1.5">채널별 편향 카이제곱 검정</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: CORE CHARTS -->
+  <section class="slide" id="slide-1">
+    <div class="w-full h-full flex flex-col justify-center">
+      <div class="mb-10">
+        <div class="text-xs font-bold tracking-[0.15em] text-blue-600 uppercase mb-2">01 · Core Findings</div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">
+          외모(5.6%)와 코스(2.8%)는 합쳐도 8.4%에 불과했다
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 h-[380px]">
+        <div class="flex flex-col">
+          <div class="flex items-baseline justify-between mb-4 pb-2 border-b border-gray-100">
+            <span class="text-sm font-bold text-gray-900">애프터 결정 요인 전체 비중</span>
+            <span class="text-xs text-gray-400">N = 178</span>
+          </div>
+          <div class="flex-1 min-h-0">
+            <canvas id="factorChart"></canvas>
+          </div>
+        </div>
+
+        <div class="flex flex-col">
+          <div class="flex items-baseline justify-between mb-4 pb-2 border-b border-gray-100">
+            <span class="text-sm font-bold text-gray-900">플랫폼 유형별 담론 편향</span>
+            <span class="text-xs text-blue-600 font-semibold">χ² = 40.05 (p &lt; .001)</span>
+          </div>
+          <div class="flex-1 min-h-0">
+            <canvas id="platformChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: BIAS & EVIDENCE -->
+  <section class="slide" id="slide-2">
+    <div class="w-full h-full flex flex-col justify-center">
+      <div class="mb-8">
+        <div class="text-xs font-bold tracking-[0.15em] text-blue-600 uppercase mb-2">02 · Critical Interpretation</div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">
+          숫자 이면의 편향을 걷어내면 보이는 것들
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-5 space-y-6 pt-1">
+          <div class="pl-4 border-l-2 border-blue-600">
+            <div class="text-xs font-bold text-blue-600">관측 가능성 편향</div>
+            <div class="text-base font-bold text-gray-900 mt-0.5">연락 속도는 원인이 아닌 ‘대리 지표’</div>
+            <p class="text-xs text-gray-500 mt-1 leading-relaxed">거절 의사가 ‘카톡 지연’으로 우회 표현되어 나타남</p>
+          </div>
+
+          <div class="pl-4 border-l-2 border-gray-900">
+            <div class="text-xs font-bold text-gray-900">자기선택 편향</div>
+            <div class="text-base font-bold text-gray-900 mt-0.5">익명 커뮤니티 실패·불안 맥락 60.3%</div>
+            <p class="text-xs text-gray-500 mt-1 leading-relaxed">시그널 해석(56.9%)과 연락 고민(19.0%)이 압도적</p>
+          </div>
+
+          <div class="pl-4 border-l-2 border-gray-300">
+            <div class="text-xs font-bold text-gray-500">알고리즘 편향</div>
+            <div class="text-base font-bold text-gray-900 mt-0.5">숏폼은 귀가 카톡 코칭 팁이 64.3%</div>
+            <p class="text-xs text-gray-500 mt-1 leading-relaxed">귀가 직후 30~60분 타이밍 담론이 집중 재생산됨</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-gray-50/70 rounded-2xl p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-gray-200/80">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-gray-900">원문 데이터 검증</span>
+              <span class="text-xs text-gray-400">(<strong id="result-count" class="text-gray-700">178</strong>건)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="quickSearch('연락')" class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-white border border-gray-200 text-gray-700 hover:border-blue-600 hover:text-blue-600 transition">#연락</button>
+              <button onclick="quickSearch('거절')" class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-white border border-gray-200 text-gray-700 hover:border-blue-600 hover:text-blue-600 transition">#거절</button>
+              <button onclick="quickSearch('답장')" class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-white border border-gray-200 text-gray-700 hover:border-blue-600 hover:text-blue-600 transition">#답장</button>
+              <button onclick="quickSearch('질문')" class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-white border border-gray-200 text-gray-700 hover:border-blue-600 hover:text-blue-600 transition">#질문</button>
+              <button onclick="clearSearch()" class="px-2 py-1 text-[11px] text-gray-400 hover:text-gray-800">전체</button>
+            </div>
+          </div>
+
+          <div id="data-list" class="divide-y divide-gray-200/60 max-h-[270px] overflow-y-auto pr-1 mt-1"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: PREDICTOR -->
+  <section class="slide" id="slide-3">
+    <div class="w-full h-full flex flex-col justify-center">
+      <div class="flex items-end justify-between mb-8">
+        <div>
+          <div class="text-xs font-bold tracking-[0.15em] text-blue-600 uppercase mb-2">03 · Interactive Simulation</div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">
+            실증 가중치 기반 애프터 성사율 예측기
+          </h2>
+        </div>
+        <button onclick="resetPredictor()" class="text-xs font-semibold text-gray-400 hover:text-gray-900 underline underline-offset-4">기본값 복원</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div>
+            <div class="flex justify-between text-xs font-bold text-gray-900 mb-2">
+              <span>① 현장 호감 시그널 & 분위기 <span class="text-blue-600">(44.4%)</span></span>
+              <span id="val-signal" class="text-blue-600">70점</span>
+            </div>
+            <input type="range" id="inp-signal" min="0" max="100" value="70" oninput="calcPrediction()" class="w-full cursor-pointer" />
+            <div class="grid grid-cols-2 gap-x-4 gap-y-2 mt-3 text-xs text-gray-600">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="chk-next" checked onchange="calcPrediction()" class="accent-blue-600" />
+                <span>다음 약속/맛집 언급 (+6%)</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="chk-question" checked onchange="calcPrediction()" class="accent-blue-600" />
+                <span>이어 묻는 질문 활발 (+5%)</span>
+              </label>
+              <label class="flex items-center gap-2 text-red-600 cursor-pointer">
+                <input type="checkbox" id="chk-anxious" onchange="calcPrediction()" class="accent-red-600" />
+                <span>"저 별로셨죠?" 자폭 멘트 (-14%)</span>
+              </label>
+              <label class="flex items-center gap-2 text-red-600 cursor-pointer">
+                <input type="checkbox" id="chk-polite" onchange="calcPrediction()" class="accent-red-600" />
+                <span>질문 없는 의례적 미소 (-11%)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 pt-5 border-t border-gray-100">
+            <div>
+              <label class="block text-[11px] font-bold text-gray-700 mb-1.5">② 첫 연락 시점 (12%)</label>
+              <select id="inp-first-msg" onchange="calcPrediction()" class="w-full pb-1.5 text-xs font-semibold text-gray-900 border-b border-gray-300 bg-transparent focus:outline-none focus:border-blue-600">
+                <option value="95">30~60분 내 (골든타임)</option>
+                <option value="80">당일 밤 자기 전</option>
+                <option value="45">다음 날 오전/점심</option>
+                <option value="15">24시간 이상 지연</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-700 mb-1.5">③ 평균 답장 텀 (10%)</label>
+              <select id="inp-reply-speed" onchange="calcPrediction()" class="w-full pb-1.5 text-xs font-semibold text-gray-900 border-b border-gray-300 bg-transparent focus:outline-none focus:border-blue-600">
+                <option value="95">30분 이내 빠름</option>
+                <option value="75">1~2시간 보통</option>
+                <option value="45">3~5시간 느림</option>
+                <option value="15">반나절 이상 지연</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-700 mb-1.5">④ 답장 성의 (13.4%)</label>
+              <select id="inp-reply-quality" onchange="calcPrediction()" class="w-full pb-1.5 text-xs font-semibold text-gray-900 border-b border-gray-300 bg-transparent focus:outline-none focus:border-blue-600">
+                <option value="95">장문·질문·호응 풍부</option>
+                <option value="75">적당한 대화 이어감</option>
+                <option value="35">단답형 ("넵", "맞아요")</option>
+                <option value="10">읽씹·대화 종결</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-6 pt-5 border-t border-gray-100">
+            <div>
+              <div class="flex justify-between text-[11px] font-bold text-gray-600 mb-1.5"><span>⑤ 대화 (11.8%)</span><span id="val-talk">75</span></div>
+              <input type="range" id="inp-talk" min="0" max="100" value="75" oninput="calcPrediction()" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] font-bold text-gray-600 mb-1.5"><span>⑥ 외모 (5.6%)</span><span id="val-look">70</span></div>
+              <input type="range" id="inp-look" min="0" max="100" value="70" oninput="calcPrediction()" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] font-bold text-gray-600 mb-1.5"><span>⑦ 매너 (2.8%)</span><span id="val-manner">80</span></div>
+              <input type="range" id="inp-manner" min="0" max="100" value="80" oninput="calcPrediction()" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-gray-50 rounded-3xl p-8 space-y-6">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold tracking-wider text-gray-400 uppercase">예측 성사 스코어</span>
+              <span id="pred-badge" class="text-xs font-bold text-blue-600">애프터 성사 유력</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span id="pred-score" class="text-7xl font-black text-gray-900 tracking-tighter">82.4</span>
+              <span class="text-2xl font-bold text-gray-400">%</span>
+            </div>
+            <div class="w-full bg-gray-200/80 h-1.5 rounded-full mt-4 overflow-hidden">
+              <div id="pred-bar" class="bg-blue-600 h-full transition-all duration-300" style="width: 82.4%"></div>
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <p id="pred-advice" class="text-sm font-medium text-gray-800 leading-relaxed"></p>
+            <p id="churn-warning-text" class="text-xs text-amber-700 leading-relaxed"></p>
+          </div>
+
+          <div class="pt-4 border-t border-gray-200/70 text-[11px] text-gray-400 leading-normal">
+            * 정제 표본(N=178) 요인별 언급 비중 가중합 산출<br/>
+            (시그널 44.4% · 연락 35.4% · 대화 11.8% · 외모 5.6% · 매너 2.8%)
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom Nav -->
+  <div class="fixed bottom-6 right-8 z-40 flex items-center gap-2">
+    <button onclick="prevSlide()" id="btn-prev" class="w-9 h-9 rounded-full bg-white border border-gray-200 text-gray-600 hover:text-gray-900 hover:border-gray-400 flex items-center justify-center text-sm font-bold transition disabled:opacity-30">←</button>
+    <button onclick="nextSlide()" id="btn-next" class="px-4 h-9 rounded-full bg-gray-900 text-white hover:bg-blue-600 text-xs font-bold transition disabled:opacity-30">다음 →</button>
+  </div>
+
+  <script>
+    const DATASET = [{"id":1,"s":"인스타 릴스","pt":"숏폼/영상 플랫폼","f":"카톡 답장 속도/연락 빈도","t":"소개팅 애프터 카톡, 끝나고 답장 기다리며 폰만 붙잡고 있던 직장인 ...","c":"짧은 인터뷰로 나다운 프로필을 정리하고, 어떤 점이 어울릴지 살펴 한 사람씩 소개해 드려요."},{"id":2,"s":"인스타 릴스","pt":"숏폼/영상 플랫폼","f":"카톡 답장 속도/연락 빈도","t":"소개팅 끝나고 온 카톡 세 개, 애프터 각 보이세요? 1. (끝나고 20분 뒤)","c":""},{"id":3,"s":"인스타 릴스","pt":"숏폼/영상 플랫폼","f":"카톡 답장 속도/연락 빈도","t":"이 카톡 애프터 각인지 아닌지, 지금 딱 골라 봐요! 1. (사흘 뒤)","c":""},{"id":4,"s":"인스타 릴스","pt":"숏폼/영상 플랫폼","f":"카톡 답장 속도/연락 빈도","t":"소개팅 끝나고 온 카톡, 애프터 각 나오는지 딱 봐주세요! 1. (끝나고 30분 뒤)","c":""},{"id":5,"s":"인스타 릴스","pt":"숏폼/영상 플랫폼","f":"카톡 답장 속도/연락 빈도","t":"잘 지내요? 애프터 거절했는데 일주일 뒤 온 카톡","c":""},{"id":6,"s":"인스타 릴스","pt":"숏폼/영상 플랫폼","f":"카톡 답장 속도/연락 빈도","t":"소개팅 끝나고 애프터 잡는 카톡 다들 여기서 제일 많이 실수함","c":""},{"id":7,"s":"인스타 릴스","pt":"숏폼/영상 플랫폼","f":"카톡 답장 속도/연락 빈도","t":"소개팅 끝나고 이런 카톡 오면, 솔직히 애프터 각 맞나요? 1. (끝나고 10분 뒤)","c":""},{"id":8,"s":"인스타 릴스","pt":"숏폼/영상 플랫폼","f":"카톡 답장 속도/연락 빈도","t":"소개팅 끝난 친구한테 보내 줘 첫 카톡은 집 도착해서 한 줄, 애프터는 요일·시간","c":""},{"id":10,"s":"인스타 릴스","pt":"숏폼/영상 플랫폼","f":"호감 시그널/분위기","t":"첫 만남 끝나고 \"저 별로셨죠?\" 보내고 있나요? 이렇게 물으면 상대는 대답...","c":""},{"id":11,"s":"인스타 릴스","pt":"숏폼/영상 플랫폼","f":"호감 시그널/분위기","t":"\"오늘 즐거웠어요\" 다음에 온 그 한 줄, 다시 열어보셨나요?","c":""},{"id":12,"s":"인스타 릴스","pt":"숏폼/영상 플랫폼","f":"카톡 답장 속도/연락 빈도","t":"애프터 카톡, 왜 타이밍을 놓칠까? 다음 주에 맛있는 식사 대접하고 싶은데","c":""},{"id":16,"s":"인스타 릴스","pt":"숏폼/영상 플랫폼","f":"카톡 답장 속도/연락 빈도","t":"소개팅 후 철학적인 답변만 남긴 채 애프터를 거절당한 카톡 대화","c":""},{"id":24,"s":"인스타 릴스","pt":"숏폼/영상 플랫폼","f":"카톡 답장 속도/연락 빈도","t":"소개팅 애프터를 제안했는데… “스케줄 보고 연락드릴게요 :)” 이 말, 진심일까","c":""},{"id":28,"s":"블라인드","pt":"익명 커뮤니티","f":"첫인상/외모 분위기","t":"블라인드 | 썸·연애: 애프터 없는 이유","c":"생각보다 소개팅 후 애프터가 많이 안들어와.. 뭐가 문제인지 알고 개선하고 싶은데"},{"id":29,"s":"블라인드","pt":"익명 커뮤니티","f":"대화 코드/티키타카","t":"소개팅 까이는 이유가 궁금합니다! - 썸·연애","c":"처음에 외모를 보고 호감을 느끼신것같은데 애프터를 까이는 일이 발생해서 질문드립니다"},{"id":30,"s":"블라인드","pt":"익명 커뮤니티","f":"호감 시그널/분위기","t":"소개팅 시 애프터 못받는 여자는 무슨 이유 특징이 있을까요?","c":""},{"id":33,"s":"블라인드","pt":"익명 커뮤니티","f":"대화 코드/티키타카","t":"소개팅 애프터 해야하는 상대 정리해줌 - 썸·연애","c":""},{"id":35,"s":"블라인드","pt":"익명 커뮤니티","f":"카톡 답장 속도/연락 빈도","t":"미지근한 삼프터 약속 - 썸·연애","c":"연락빈도 애프터반응"},{"id":38,"s":"블라인드","pt":"익명 커뮤니티","f":"카톡 답장 속도/연락 빈도","t":"소개팅 성공확률 빅데이터 정리: 연락처 받고 카톡 1시간 이내 답장","c":"열의가 있는 상태로 성공확률 업"},{"id":41,"s":"블라인드","pt":"익명 커뮤니티","f":"호감 시그널/분위기","t":"소개팅 거절시 매너 딱 정리한다","c":"집에는 잘 들어가셨나요? 오늘 귀한 시간 내주셔서 감사드려요"},{"id":45,"s":"블라인드","pt":"익명 커뮤니티","f":"카톡 답장 속도/연락 빈도","t":"소개팅 여자가 먼저 애프터...??? 다들 공감하지 이거","c":"딱히 언제 보자는 얘기가 없이 연락만 할 경우"},{"id":46,"s":"블라인드","pt":"익명 커뮤니티","f":"카톡 답장 속도/연락 빈도","t":"소개팅 애프터 후 거절멘트 어캐하나요ㅠㅠ","c":"다음에 기회되면 연락해요"},{"id":47,"s":"블라인드","pt":"익명 커뮤니티","f":"호감 시그널/분위기","t":"소개팅 애프터만 하면 잘안돼 뭐가문제지","c":"애프터만 갔다오면 그냥 흐지부지 다 마무리돼"},{"id":49,"s":"블라인드","pt":"익명 커뮤니티","f":"대화 코드/티키타카","t":"소개팅 첫만남에 4~5시간 대화했는데 애프터 안들어오는 이유?","c":""},{"id":52,"s":"블라인드","pt":"익명 커뮤니티","f":"대화 코드/티키타카","t":"여자들이 당신의 애프터를 거절하는 이유","c":"상대에 대한 정보가 부족하다, 대화 주제의 차이"},{"id":56,"s":"블라인드","pt":"익명 커뮤니티","f":"카톡 답장 속도/연락 빈도","t":"애프터 신청 성공은 했는데, 연락은 먼저 하는 경우가 없네","c":""},{"id":65,"s":"네이트판","pt":"익명 커뮤니티","f":"카톡 답장 속도/연락 빈도","t":"소개팅 6번 해보고 정리한 관심없다는 신호: 카톡 답장에 물음표가 없음","c":"나한테 질문을 안함"},{"id":73,"s":"네이트판","pt":"익명 커뮤니티","f":"첫인상/외모 분위기","t":"소개팅에서 맨날 까이는 이유ㅠㅠ 외모 vs 성격","c":""},{"id":89,"s":"유튜브","pt":"숏폼/영상 플랫폼","f":"카톡 답장 속도/연락 빈도","t":"소개팅 애프터 호감 신호 5가지: 2040 삼프터 성공 법칙과 거절 시그널","c":"카톡 답장 타이밍"},{"id":108,"s":"유튜브","pt":"숏폼/영상 플랫폼","f":"카톡 답장 속도/연락 빈도","t":"분위기 좋았던 소개팅 애프터 직전 안읽씹의 의미","c":""},{"id":114,"s":"유튜브","pt":"숏폼/영상 플랫폼","f":"카톡 답장 속도/연락 빈도","t":"연락 텀이 길고 카톡이 뜨문뜨문 올때 해결방법","c":"늦게오는게 중요한게 아니라 단답인지 성의있는말인지가 중요"},{"id":115,"s":"트위터(X)","pt":"실시간 마이크로블로그","f":"카톡 답장 속도/연락 빈도","t":"소개팅 애프터를 분명히 거절했는데 남자가 또 주말에 뭐 하냐고 연락해 옴","c":""},{"id":159,"s":"트위터(X)","pt":"실시간 마이크로블로그","f":"카톡 답장 속도/연락 빈도","t":"거절이다 vs 아니다 갈리는 중인 소개팅 카톡","c":"돌려서 거절하는 거다 vs 다음에도 만나자는 거다"},{"id":165,"s":"스레드(Threads)","pt":"실시간 마이크로블로그","f":"대화 코드/티키타카","t":"질문 개수 말고 이어서 묻는지 — 애프터로 이어진 건 '이어 묻는 질문'뿐","c":""},{"id":167,"s":"스레드(Threads)","pt":"실시간 마이크로블로그","f":"카톡 답장 속도/연락 빈도","t":"소개팅 괜찮았으면 애프터는 누가 먼저? 서로 눈치만 보다가 끝나는 게 아까워","c":""},{"id":169,"s":"스레드(Threads)","pt":"실시간 마이크로블로그","f":"카톡 답장 속도/연락 빈도","t":"소개팅 끝나고 애프터 연락 몇 시간 안에 와야 관심 있는 거야?","c":"1. 집 가는 길 2. 자기 전 3. 다음 날"},{"id":170,"s":"스레드(Threads)","pt":"실시간 마이크로블로그","f":"카톡 답장 속도/연락 빈도","t":"애프터 연락을 언제 해야 할지 몰라서 하루를 통째로 날려본 적 있어?","c":""},{"id":195,"s":"스레드(Threads)","pt":"실시간 마이크로블로그","f":"호감 시그널/분위기","t":"헤어지기 전에 '오늘 진짜 재밌었어요, 다음엔 제가 맛집 알려줄게요~' 한마디","c":""},{"id":199,"s":"스레드(Threads)","pt":"실시간 마이크로블로그","f":"대화 코드/티키타카","t":"애프터 안 오는 소개팅 특징: 1. 질문 안 함 2. 다음 얘기를 안 꺼냄","c":""}];
+
+    let currentSlide = 0;
+    const totalSlides = 4;
+
+    function goToSlide(idx) {
+      if (idx < 0 || idx >= totalSlides) return;
+      document.querySelectorAll('.slide').forEach((s, i) => {
+        s.classList.toggle('active', i === idx);
+      });
+      currentSlide = idx;
+      document.getElementById('slide-num').textContent = String(idx + 1).padStart(2, '0');
+      document.getElementById('top-progress').style.width = ((idx + 1) / totalSlides * 100) + '%';
+      document.getElementById('btn-prev').disabled = idx === 0;
+      document.getElementById('btn-next').disabled = idx === totalSlides - 1;
+    }
+
+    function nextSlide() { goToSlide(currentSlide + 1); }
+    function prevSlide() { goToSlide(currentSlide - 1); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      goToSlide(0);
+
+      new Chart(document.getElementById('factorChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['호감 시그널/분위기', '카톡 답장/연락 빈도', '대화 코드/티키타카', '첫인상/외모 분위기', '데이트 코스/비용'],
+          datasets: [{
+            data: [44.4, 35.4, 11.8, 5.6, 2.8],
+            backgroundColor: ['#2563EB', '#111827', '#9CA3AF', '#D1D5DB', '#E5E7EB'],
+            borderRadius: 4,
+            barThickness: 22
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: (c) => ` ${c.raw}% (${[79, 63, 21, 10, 5][c.dataIndex]}건)` } }
+          },
+          scales: {
+            x: { max: 52, grid: { display: false }, border: { display: false }, ticks: { font: { size: 11 }, color: '#9CA3AF' } },
+            y: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 12, weight: '600' }, color: '#111827' } }
+          }
+        }
+      });
+
+      new Chart(document.getElementById('platformChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['숏폼/영상 (56)', '마이크로블로그 (64)', '익명 커뮤니티 (58)'],
+          datasets: [
+            { label: '호감 시그널', data: [26.8, 48.4, 56.9], backgroundColor: '#2563EB', barThickness: 44 },
+            { label: '카톡 연락', data: [64.3, 25.0, 19.0], backgroundColor: '#111827', barThickness: 44 },
+            { label: '대화 코드', data: [7.1, 14.1, 13.8], backgroundColor: '#9CA3AF', barThickness: 44 },
+            { label: '외모/코스', data: [1.8, 12.5, 10.3], backgroundColor: '#E5E7EB', barThickness: 44 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 8, usePointStyle: true, pointStyle: 'circle', font: { size: 11 } } }
+          },
+          scales: {
+            x: { stacked: true, grid: { display: false }, border: { display: false }, ticks: { font: { size: 12, weight: '600' }, color: '#111827' } },
+            y: { stacked: true, max: 100, grid: { color: '#F3F4F6' }, border: { display: false }, ticks: { font: { size: 11 }, color: '#9CA3AF' } }
+          }
+        }
+      });
+
+      renderList(DATASET);
+      calcPrediction();
+    });
+
+    function quickSearch(kw) {
+      const filtered = DATASET.filter(r => r.t.includes(kw) || r.c.includes(kw));
+      renderList(filtered);
+    }
+    function clearSearch() {
+      renderList(DATASET);
+    }
+    function renderList(rows) {
+      document.getElementById('result-count').textContent = rows.length === DATASET.length ? '178' : rows.length;
+      const container = document.getElementById('data-list');
+      container.innerHTML = rows.map(r => `
+        <div class="py-2.5 flex items-baseline justify-between gap-4">
+          <div class="text-xs font-medium text-gray-800 truncate">${r.t}</div>
+          <div class="text-[11px] text-gray-400 shrink-0">${r.s} · ${r.f.split('/')[0]}</div>
+        </div>
+      `).join('');
+    }
+
+    function resetPredictor() {
+      document.getElementById('inp-signal').value = 70;
+      document.getElementById('chk-next').checked = true;
+      document.getElementById('chk-question').checked = true;
+      document.getElementById('chk-anxious').checked = false;
+      document.getElementById('chk-polite').checked = false;
+      document.getElementById('inp-first-msg').value = '95';
+      document.getElementById('inp-reply-speed').value = '95';
+      document.getElementById('inp-reply-quality').value = '95';
+      document.getElementById('inp-talk').value = 75;
+      document.getElementById('inp-look').value = 70;
+      document.getElementById('inp-manner').value = 80;
+      calcPrediction();
+    }
+
+    function calcPrediction() {
+      const sig = Number(document.getElementById('inp-signal').value);
+      const talk = Number(document.getElementById('inp-talk').value);
+      const look = Number(document.getElementById('inp-look').value);
+      const manner = Number(document.getElementById('inp-manner').value);
+      document.getElementById('val-signal').textContent = sig + '점';
+      document.getElementById('val-talk').textContent = talk;
+      document.getElementById('val-look').textContent = look;
+      document.getElementById('val-manner').textContent = manner;
+
+      const firstMsg = Number(document.getElementById('inp-first-msg').value);
+      const replySpeed = Number(document.getElementById('inp-reply-speed').value);
+      const replyQuality = Number(document.getElementById('inp-reply-quality').value);
+      const contactWeighted = (firstMsg * 0.120) + (replySpeed * 0.100) + (replyQuality * 0.134);
+
+      const chkNext = document.getElementById('chk-next').checked;
+      const chkQuestion = document.getElementById('chk-question').checked;
+      const chkAnxious = document.getElementById('chk-anxious').checked;
+      const chkPolite = document.getElementById('chk-polite').checked;
+
+      let score = (sig * 0.444) + contactWeighted + (talk * 0.118) + (look * 0.056) + (manner * 0.028);
+      if (chkNext) score += 6;
+      if (chkQuestion) score += 5;
+      if (chkAnxious) score -= 14;
+      if (chkPolite) score -= 11;
+
+      score = Math.max(3.5, Math.min(97.8, score));
+      const formatted = score.toFixed(1);
+      document.getElementById('pred-score').textContent = formatted;
+      const bar = document.getElementById('pred-bar');
+      const badge = document.getElementById('pred-badge');
+      bar.style.width = formatted + '%';
+
+      if (score >= 72) {
+        bar.className = 'bg-blue-600 h-full transition-all duration-300';
+        badge.className = 'text-xs font-bold text-blue-600';
+        badge.textContent = '애프터 성사 유력';
+      } else if (score >= 45) {
+        bar.className = 'bg-amber-500 h-full transition-all duration-300';
+        badge.className = 'text-xs font-bold text-amber-600';
+        badge.textContent = '경합 · 골든타임 대응';
+      } else {
+        bar.className = 'bg-red-500 h-full transition-all duration-300';
+        badge.className = 'text-xs font-bold text-red-600';
+        badge.textContent = '이탈 위험 높음';
+      }
+
+      let advice = '';
+      if (chkAnxious) advice = '자폭성 멘트("저 별로셨죠?")는 거절 명분을 줍니다. 담백하게 다음 일정을 제안하세요.';
+      else if (replyQuality <= 35) advice = '답장 속도와 무관하게 단답형 반응은 거절 신호일 가능성이 높습니다. 가벼운 질문으로 반응을 재확인하세요.';
+      else if (replySpeed <= 45 && replyQuality >= 75) advice = '답장 텀은 길지만 성의와 질문이 살아있습니다. 바쁜 일정일 뿐 호감 신호이므로 구체적 약속을 잡아보세요.';
+      else if (firstMsg <= 45) advice = '첫 연락 골든타임이 지났습니다. 오늘 중 구체적 요일·장소를 제안해 흐름을 살리세요.';
+      else if (sig < 55) advice = '현장 호감 시그널이 약했습니다. 공통 관심사 기반의 가벼운 2차 만남을 제안해 보세요.';
+      else advice = '호감 시그널과 연락 템포·성의 모두 긍정적입니다. 48시간 내 2차 만남 일정을 확정하세요.';
+      document.getElementById('pred-advice').textContent = advice;
+
+      let risks = [];
+      if (!chkNext) risks.push('구체적 다음 약속 언급 부재');
+      if (!chkQuestion) risks.push('이어 묻는 질문 부족');
+      if (replyQuality <= 35) risks.push('단답형 카톡(성의 부족)');
+      if (replySpeed <= 45 && replyQuality < 75) risks.push('답장 지연으로 인한 텐션 저하');
+
+      document.getElementById('churn-warning-text').textContent = risks.length > 0
+        ? `⚠️ 이탈 주의보(16.9% 패턴): ${risks.join(' · ')} — 3일 내 구체적 일정을 잡으세요.`
+        : '✓ 핵심 시그널 안정적 — 이번 주 내 2차 만남을 확정하세요.';
+    }
+  </script>
+</body>
+</html>

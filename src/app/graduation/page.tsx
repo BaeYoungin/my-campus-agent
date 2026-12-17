@@ -4,35 +4,21 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { DEPARTMENTS } from "@/data/graduation";
 import { calcProgress } from "@/lib/graduation-calc";
-
-function NumberField({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  onChange: (v: number) => void;
-}) {
-  return (
-    <label className="flex items-center justify-between gap-3 py-2 text-sm">
-      <span className="text-zinc-700">{label}</span>
-      <input
-        type="number"
-        min={0}
-        value={value}
-        onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))}
-        className="w-24 rounded-md border border-zinc-300 px-2 py-1 text-right"
-      />
-    </label>
-  );
-}
+import { useCourses } from "@/lib/courses-store";
+import { earnedCredits } from "@/data/courses";
 
 export default function GraduationPage() {
   const [deptId, setDeptId] = useState(DEPARTMENTS[0].id);
-  const [generalRequired, setGeneralRequired] = useState(0);
-  const [generalElective, setGeneralElective] = useState(0);
-  const [total, setTotal] = useState(0);
+  const { courses, ready } = useCourses();
+
+  // 수강 내역에서 학점을 합산합니다.
+  // 교양필수 = "교양필수", 교양선택 = "교양선택" + "일반선택" (원문 표의 교양선택 영역으로 취급)
+  const generalRequired = earnedCredits(courses, (c) => c.category === "교양필수");
+  const generalElective = earnedCredits(
+    courses,
+    (c) => c.category === "교양선택" || c.category === "일반선택",
+  );
+  const total = earnedCredits(courses);
 
   const dept = DEPARTMENTS.find((d) => d.id === deptId) ?? DEPARTMENTS[0];
   const progress = useMemo(
@@ -73,11 +59,15 @@ export default function GraduationPage() {
       </div>
 
       <div className="mb-6 rounded-xl bg-white p-4 shadow-sm">
-        <h3 className="mb-2 font-semibold text-zinc-800">내 이수 학점</h3>
-        <NumberField label="교양필수 이수 학점" value={generalRequired} onChange={setGeneralRequired} />
-        <NumberField label="교양선택 이수 학점" value={generalElective} onChange={setGeneralElective} />
-        <NumberField label="전체 이수 학점" value={total} onChange={setTotal} />
-        <p className="mt-2 text-xs text-zinc-500">입력값은 저장되지 않습니다. 새로고침하면 사라집니다.</p>
+        <h3 className="mb-2 font-semibold text-zinc-800">수강 내역 기준 이수 학점</h3>
+        <ul className="flex flex-col gap-1 text-sm text-zinc-700">
+          <li>교양필수: {generalRequired}학점</li>
+          <li>교양선택 (교양선택 + 일반선택): {generalElective}학점</li>
+          <li>전체: {total}학점</li>
+        </ul>
+        <p className="mt-2 text-xs text-zinc-500">
+          {ready ? "수강 내역 탭에서 수정하면 여기에 자동 반영됩니다." : "불러오는 중..."}
+        </p>
       </div>
 
       <div className="rounded-xl bg-white p-4 shadow-sm">
@@ -102,6 +92,24 @@ export default function GraduationPage() {
         </ul>
 
         <div className="mt-4 border-t border-zinc-200 pt-3">
+          <p className="mb-1 text-xs font-medium text-zinc-600">학점표 원문 값</p>
+          <p className="mb-2 text-xs text-zinc-500">{dept.ruleHeaders}</p>
+          <div className="mb-3 flex flex-wrap gap-1 text-xs">
+            {dept.ruleCells.map((v, i) => (
+              <span key={i} className="rounded bg-zinc-100 px-2 py-0.5 text-zinc-700">
+                {v}
+              </span>
+            ))}
+          </div>
+          {dept.altRequirements && (
+            <ul className="mb-3 flex flex-col gap-1 text-xs text-zinc-600">
+              {dept.altRequirements.map((a) => (
+                <li key={a.label}>
+                  {a.label}: {a.value}학점
+                </li>
+              ))}
+            </ul>
+          )}
           <p className="mb-1 text-xs font-medium text-zinc-600">확인이 필요한 사항</p>
           <ul className="list-disc pl-5 text-xs text-zinc-500">
             {dept.caveats.map((c) => (

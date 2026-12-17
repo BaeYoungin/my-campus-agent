@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const TABS = [
   { href: "/", label: "챗봇" },
   { href: "/news", label: "학교 소식" },
+  { href: "/courses", label: "수강 내역" },
   { href: "/graduation", label: "졸업요건" },
 ];
 
