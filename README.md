@@ -1,6 +1,7 @@
 # my-campus-agent
 
 캠퍼스 안내 질문에 답하는 채팅 에이전트입니다. Next.js(App Router)로 만들었고, 답변은 Google Gemini API로 생성합니다.
+-> 실제 에이전트 체험하기 : https://my-campus-agent-q3xmjuhsk-bae-7516.vercel.app/
 
 ## 시작하기
 
